@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lexicon Language Center | Language For Life</title>
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React and ReactDOM CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX transpiling in browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        
+        .bg-llc-yellow { background-color: #FFD700; }
+        .text-llc-yellow { color: #FFD700; }
+        .border-llc-yellow { border-color: #FFD700; }
+        
+        /* --- DYNAMIC ANIMATION KEYFRAMES --- */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.8); }
+            70% { transform: scale(1.05); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes jumpIn {
+            0% { opacity: 0; transform: translateY(100px); }
+            60% { transform: translateY(-20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slowZoom {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Reveal Classes */
+        .reveal { opacity: 0; }
+        
+        .reveal.active {
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .reveal-left.active {
+            animation: slideInLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .reveal-right.active {
+            animation: slideInRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .reveal-pop.active {
+            animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .reveal-jump.active {
+            animation: jumpIn 0.9s cubic-bezier(0.17, 0.67, 0.83, 0.67) forwards;
+        }
+
+        .hero-zoom {
+            animation: slowZoom 20s infinite alternate ease-in-out;
+        }
+
+        .float-anim {
+            animation: float 4s infinite ease-in-out;
+        }
+
+        /* Staggered entry delay helpers */
+        .delay-100 { animation-delay: 100ms !important; }
+        .delay-200 { animation-delay: 200ms !important; }
+        .delay-300 { animation-delay: 300ms !important; }
+        .delay-400 { animation-delay: 400ms !important; }
+
+        .org-line {
+            width: 2px;
+            background-color: #e5e7eb;
+            height: 2rem;
+            margin: 0 auto;
+            transform-origin: top;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Custom Hook for Scroll Reveal
+        const useReveal = () => {
+            useEffect(() => {
+                const reveals = document.querySelectorAll('[class*="reveal"]');
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('active');
+                        }
+                    });
+                }, { threshold: 0.1 });
+
+                reveals.forEach(el => observer.observe(el));
+                return () => observer.disconnect();
+            }, []);
+        };
+
+        const Icon = ({ name, className }) => {
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [name]);
+            return <i data-lucide={name} className={className}></i>;
+        };
+
+        const App = () => {
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+            const [scrolled, setScrolled] = useState(false);
+            useReveal();
+
+            useEffect(() => {
+                const handleScroll = () => setScrolled(window.scrollY > 50);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            const navLinks = [
+                { name: 'Home', href: '#' },
+                { name: 'About', href: '#about' },
+                { name: 'Facilities', href: '#facilities' },
+                { name: 'Courses', href: '#courses' },
+                { name: 'Packages', href: '#packages' },
+                { name: 'Admission', href: '#admission' },
+                { name: 'Partnership', href: '#partnership' },
+                { name: 'Living', href: '#accommodation' },
+                { name: 'Team', href: '#team' },
+                { name: 'Contact', href: '#contact' },
+            ];
+
+            const languages = [
+                { name: 'English', status: 'Available', levels: 'Basic till Advanced', icon: 'languages' },
+                { name: 'Bahasa Melayu', status: 'In Progress', levels: 'Coming Soon', icon: 'flag' },
+                { name: 'Mandarin', status: 'In Progress', levels: 'Coming Soon', icon: 'message-square' },
+                { name: 'Arabic', status: 'In Progress', levels: 'Coming Soon', icon: 'book' },
+            ];
+
+            const courseLevels = [
+                { title: 'Level 1 - Basic', duration: '3 Months', details: '4 hours/session, 5 days/week', icon: 'zap' },
+                { title: 'Level 2 - Beginner', duration: '3 Months', details: '4 hours/session, 5 days/week', icon: 'book-open' },
+                { title: 'Level 3 - Intermediate', duration: '3 Months', details: '4 hours/session, 5 days/week', icon: 'globe' },
+                { title: 'Level 4 - Advanced', duration: '3 Months', details: '4 hours/session, 5 days/week', icon: 'award' },
+            ];
+
+            const OrgMember = ({ name, role, delay = "" }) => (
+                <div className={`flex items-center bg-[#E5E1DA] rounded-lg shadow-sm pr-6 pl-2 py-2 max-w-sm mx-auto border-l-4 border-llc-yellow hover:scale-110 hover:shadow-xl transition-all duration-300 cursor-pointer reveal-pop ${delay}`}>
+                    <div className="w-16 h-16 rounded-full bg-white flex-shrink-0 border-2 border-white shadow-sm overflow-hidden flex items-center justify-center">
+                        <Icon name="user" className="w-8 h-8 text-gray-300" />
+                    </div>
+                    <div className="ml-4 text-left">
+                        <h4 className="font-bold text-gray-900 leading-tight">{name}</h4>
+                        <p className="text-[10px] uppercase tracking-widest font-bold text-gray-500 mt-1">{role}</p>
+                    </div>
+                </div>
+            );
+
+            const GalleryItem = ({ src, title, description, delay = "" }) => (
+                <div className={`group relative overflow-hidden rounded-[2.5rem] bg-black aspect-video cursor-pointer reveal-pop ${delay}`}>
+                    <img src={src} alt={title} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-700" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-8 text-left">
+                        <h4 className="text-llc-yellow font-black text-xl mb-1 uppercase tracking-tighter">{title}</h4>
+                        <p className="text-white/80 text-xs font-medium uppercase tracking-widest">{description}</p>
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="min-h-screen bg-gray-50 text-gray-900 overflow-x-hidden">
+                    {/* Navigation */}
+                    <nav className={`fixed w-full z-50 transition-all duration-500 ${scrolled ? 'bg-white/90 backdrop-blur-md shadow-md py-2' : 'bg-transparent py-6'}`}>
+                        <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+                            <div className="flex items-center space-x-2 group cursor-pointer reveal-left">
+                                <div className="bg-black text-llc-yellow px-3 py-1 font-black text-2xl rounded group-hover:rotate-6 transition-transform">LLC</div>
+                                <div className="flex flex-col">
+                                    <span className={`font-black text-xl leading-none tracking-tighter ${scrolled ? 'text-black' : 'text-white'}`}>Lexicon</span>
+                                    <span className={`text-[10px] font-bold uppercase tracking-widest ${scrolled ? 'text-gray-500' : 'text-gray-300'}`}>Language Center</span>
+                                </div>
+                            </div>
+
+                            <div className="hidden lg:flex space-x-6 reveal-right">
+                                {navLinks.map((link) => (
+                                    <a key={link.name} href={link.href} className={`font-bold text-[9px] xl:text-[10px] uppercase tracking-[0.1em] xl:tracking-[0.2em] transition-all hover:text-llc-yellow relative group ${scrolled ? 'text-gray-700' : 'text-white'}`}>
+                                        {link.name}
+                                        <span className="absolute -bottom-1 left-0 w-0 h-[2px] bg-llc-yellow transition-all group-hover:w-full"></span>
+                                    </a>
+                                ))}
+                            </div>
+
+                            <button className="lg:hidden p-2" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+                                <Icon name={isMenuOpen ? 'x' : 'menu'} className={`w-8 h-8 ${scrolled ? 'text-black' : 'text-white'}`} />
+                            </button>
+                        </div>
+
+                        {/* Mobile Menu */}
+                        <div className={`lg:hidden fixed inset-0 bg-black/95 z-[60] flex flex-col items-center justify-center space-y-8 transition-all duration-500 ${isMenuOpen ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-full'}`}>
+                            <button className="absolute top-8 right-8 text-white" onClick={() => setIsMenuOpen(false)}>
+                                <Icon name="x" className="w-10 h-10" />
+                            </button>
+                            {navLinks.map((link) => (
+                                <a key={link.name} href={link.href} className="text-white text-3xl font-black uppercase tracking-widest hover:text-llc-yellow" onClick={() => setIsMenuOpen(false)}>
+                                    {link.name}
+                                </a>
+                            ))}
+                        </div>
+                    </nav>
+
+                    {/* Hero Section */}
+                    <section id="home" className="relative h-screen flex items-center justify-center bg-gray-900 text-white overflow-hidden">
+                        <div className="absolute inset-0 z-0 opacity-40 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1950&q=80" alt="Students" className="w-full h-full object-cover hero-zoom" />
+                        </div>
+                        <div className="relative z-10 max-w-5xl px-6 text-center">
+                            <div className="inline-block px-4 py-1 border border-llc-yellow/30 rounded-full mb-6 bg-llc-yellow/10 backdrop-blur-sm animate-pulse">
+                                <h2 className="text-llc-yellow font-bold tracking-[0.4em] uppercase text-[10px] md:text-xs">Language For Life</h2>
+                            </div>
+                            <h1 className="text-6xl md:text-9xl font-black mb-8 leading-none tracking-tighter drop-shadow-2xl reveal-pop">
+                                UNLOCK YOUR <br/>
+                                <span className="text-llc-yellow relative inline-block">
+                                    GLOBAL POTENTIAL
+                                    <svg className="absolute -bottom-4 left-0 w-full" height="12" viewBox="0 0 100 12" preserveAspectRatio="none">
+                                        <path d="M0,10 Q50,0 100,10" stroke="#FFD700" strokeWidth="4" fill="transparent" />
+                                    </svg>
+                                </span>
+                            </h1>
+                            <p className="text-lg md:text-2xl mb-12 text-gray-200 max-w-3xl mx-auto font-light leading-relaxed reveal">Leading provider for high-quality English courses and Malaysian preparatory programs in the heart of Kuala Lumpur.</p>
+                            <div className="flex flex-col sm:flex-row justify-center gap-6 reveal-jump">
+                                <a href="#courses" className="bg-llc-yellow text-black px-12 py-5 rounded-full font-black text-lg hover:bg-white hover:scale-110 transition-all shadow-[0_20px_50px_rgba(255,215,0,0.3)] flex items-center justify-center group">
+                                    Explore Courses <Icon name="chevron-right" className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                                </a>
+                                <a href="#contact" className="backdrop-blur-md border-2 border-white/30 text-white px-12 py-5 rounded-full font-black text-lg hover:bg-white hover:text-black transition-all hover:border-white">Contact Us</a>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* About Us */}
+                    <section id="about" className="py-32 bg-white">
+                        <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-24 items-center">
+                            <div className="relative reveal-left">
+                                <h3 className="text-llc-yellow font-black uppercase tracking-widest text-xs mb-4">Company Overview</h3>
+                                <h2 className="text-5xl md:text-6xl font-black text-gray-900 mb-10 leading-tight">THE TRUSTED NAME <br/>IN EDUCATION.</h2>
+                                <p className="text-gray-600 mb-12 text-xl leading-relaxed font-light">
+                                    Lexicon Language Center is a trusted education provider known for academic excellence. Our commitment involves upholding the highest standards with innovative, cutting-edge teaching methods.
+                                </p>
+                                <div className="grid sm:grid-cols-2 gap-10">
+                                    {[
+                                        { label: 'Trusted Provider', desc: 'Serving local & global students.' },
+                                        { label: 'Academic Excellence', desc: 'Highest educational standards.' },
+                                    ].map((item, i) => (
+                                        <div key={i} className="flex flex-col p-6 bg-gray-50 rounded-2xl border-l-4 border-llc-yellow shadow-sm hover:scale-105 transition-transform duration-300">
+                                            <span className="font-black text-gray-900 text-lg mb-1">{item.label}</span>
+                                            <span className="text-sm text-gray-500 font-medium">{item.desc}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                            <div className="space-y-8 reveal-right">
+                                <div className="bg-gray-50 p-10 rounded-[2.5rem] border-l-8 border-llc-yellow shadow-2xl hover:scale-105 transition-transform duration-500">
+                                    <h4 className="text-2xl font-black mb-4 uppercase tracking-tighter flex items-center">
+                                        <Icon name="eye" className="text-llc-yellow w-6 h-6 mr-3" /> OUR VISION
+                                    </h4>
+                                    <p className="text-gray-600 text-lg italic leading-relaxed font-light">"To be recognised as an outstanding school totally committed to the education and well-being of its students."</p>
+                                </div>
+                                <div className="bg-gray-900 p-10 rounded-[2.5rem] text-white shadow-2xl hover:scale-105 transition-transform duration-500">
+                                    <h4 className="text-2xl font-black mb-4 uppercase tracking-tighter text-llc-yellow flex items-center">
+                                        <Icon name="rocket" className="text-llc-yellow w-6 h-6 mr-3" /> OUR MISSION
+                                    </h4>
+                                    <p className="text-gray-300 text-lg italic leading-relaxed font-light">"Developing communication skills within a well-nurtured student-centered environment."</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Facilities Section */}
+                    <section id="facilities" className="py-32 bg-gray-50 text-center">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <h2 className="text-5xl font-black uppercase tracking-tighter mb-6 reveal">Our Facilities</h2>
+                            <div className="w-24 h-2 bg-llc-yellow mx-auto rounded-full mb-16 reveal"></div>
+                            <div className="grid md:grid-cols-3 gap-8">
+                                <GalleryItem 
+                                    src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80" 
+                                    title="Main Reception" 
+                                    description="Welcoming environment for students" 
+                                />
+                                <GalleryItem 
+                                    src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=80" 
+                                    title="Classroom Alpha" 
+                                    description="Equipped with modern teaching tools" 
+                                    delay="delay-200"
+                                />
+                                <GalleryItem 
+                                    src="https://images.unsplash.com/photo-1544531585-9847b68c8c86?auto=format&fit=crop&w=800&q=80" 
+                                    title="Classroom Beta" 
+                                    description="Interactive student-centered design" 
+                                    delay="delay-400"
+                                />
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Admission & Payment Section */}
+                    <section id="admission" className="py-32 bg-white">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <div className="text-center mb-20">
+                                <h2 className="text-5xl md:text-6xl font-black uppercase tracking-tighter mb-6 reveal-pop">Admission & Payment</h2>
+                                <div className="w-24 h-2 bg-llc-yellow mx-auto rounded-full reveal"></div>
+                            </div>
+
+                            <div className="grid lg:grid-cols-3 gap-12">
+                                {/* Required Documents */}
+                                <div className="bg-gray-50 p-10 rounded-[3rem] border-t-8 border-llc-yellow shadow-xl h-full reveal-left">
+                                    <div className="bg-llc-yellow w-14 h-14 rounded-2xl flex items-center justify-center mb-8 shadow-lg float-anim">
+                                        <Icon name="file-text" className="text-black w-7 h-7" />
+                                    </div>
+                                    <h3 className="text-2xl font-black uppercase mb-8 tracking-tighter">Required Documents</h3>
+                                    <ul className="space-y-6">
+                                        {[
+                                            "Full copy of student's passport (all pages)",
+                                            "Passport-sized photo (white background)",
+                                            "Secondary school leaving certificate"
+                                        ].map((doc, i) => (
+                                            <li key={i} className="flex items-start space-x-4">
+                                                <Icon name="check-circle" className="text-llc-yellow w-5 h-5 mt-1 flex-shrink-0" />
+                                                <p className="font-bold text-gray-700 leading-tight">{doc}</p>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+
+                                {/* Payment Structure */}
+                                <div className="bg-gray-900 p-10 rounded-[3rem] border-t-8 border-white shadow-2xl text-white h-full relative overflow-hidden group reveal-pop delay-200">
+                                    <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-16 -mt-16 blur-2xl"></div>
+                                    <div className="bg-white/10 w-14 h-14 rounded-2xl flex items-center justify-center mb-8 shadow-lg float-anim">
+                                        <Icon name="credit-card" className="text-llc-yellow w-7 h-7" />
+                                    </div>
+                                    <h3 className="text-2xl font-black uppercase mb-8 tracking-tighter">Payment Structure</h3>
+                                    <div className="space-y-8 relative z-10">
+                                        {[
+                                            { step: "1st Payment", amount: "RM 3,500", desc: "Upon submission of documents to proceed with application to EMGS" },
+                                            { step: "2nd Payment", amount: null, desc: "Upon issuance of e-VAL (Electronic Visa Approval Letter)" },
+                                            { step: "3rd Payment", amount: null, desc: "To be paid one (1) week prior to student's departure" }
+                                        ].map((pay, i) => (
+                                            <div key={i} className="border-l-2 border-white/20 pl-6 relative">
+                                                <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-llc-yellow shadow-[0_0_10px_rgba(255,215,0,0.5)]"></div>
+                                                <h4 className="font-black text-llc-yellow text-sm uppercase tracking-widest mb-1">{pay.step}</h4>
+                                                {pay.amount && <p className="text-2xl font-black mb-2">{pay.amount}</p>}
+                                                <p className={`text-xs ${pay.amount ? 'text-gray-400' : 'text-white font-bold'} leading-relaxed`}>{pay.desc}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Refund Policy */}
+                                <div className="bg-gray-50 p-10 rounded-[3rem] border-t-8 border-llc-yellow shadow-xl h-full flex flex-col reveal-right">
+                                    <div className="bg-llc-yellow w-14 h-14 rounded-2xl flex items-center justify-center mb-8 shadow-lg float-anim">
+                                        <Icon name="refresh-ccw" className="text-black w-7 h-7" />
+                                    </div>
+                                    <h3 className="text-2xl font-black uppercase mb-6 tracking-tighter">Refund Policy</h3>
+                                    <p className="text-gray-500 font-bold text-xs uppercase tracking-widest mb-6">In accordance with EMGS terms & conditions:</p>
+                                    <div className="space-y-6 flex-grow">
+                                        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+                                            <p className="font-black text-sm mb-4 uppercase text-gray-900">Refunds cover balance payments:</p>
+                                            <ol className="space-y-2">
+                                                {["Medical examination fees", "Visa sticker fees", "Pre-arrival insurance coverage"].map((item, i) => (
+                                                    <li key={i} className="text-xs font-bold text-gray-600 flex items-center">
+                                                        <span className="w-5 h-5 bg-gray-100 rounded-full flex items-center justify-center text-[10px] mr-2">{i+1}</span>
+                                                        {item}
+                                                    </li>
+                                                ))}
+                                            </ol>
+                                        </div>
+                                        <div className="p-6 bg-red-50 rounded-2xl border border-red-100 border-l-4 border-l-red-500">
+                                            <p className="text-xs font-black text-red-900 leading-relaxed italic">
+                                                No refunds will be issued if the application is rejected due to medical reasons or related issues.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Partnership Section */}
+                    <section id="partnership" className="py-32 bg-gray-50">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <div className="bg-llc-yellow p-12 md:p-20 rounded-[4rem] text-black relative overflow-hidden shadow-2xl reveal-jump">
+                                <div className="absolute top-0 right-0 w-64 h-64 bg-white/20 rounded-full -mr-20 -mt-20 blur-3xl"></div>
+                                
+                                <div className="relative z-10">
+                                    <div className="text-center mb-16">
+                                        <h2 className="text-5xl md:text-7xl font-black uppercase tracking-tighter mb-4 reveal-pop">Recruitment Partners Wanted</h2>
+                                        <p className="text-xl md:text-2xl font-bold max-w-3xl mx-auto opacity-80 leading-tight">Partner with us to provide quality language education and earn attractive commissions.</p>
+                                    </div>
+
+                                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+                                        <div className="bg-white/40 backdrop-blur-sm p-8 rounded-3xl border border-white/50 reveal-left delay-100">
+                                            <h3 className="text-2xl font-black uppercase mb-6 flex items-center"><Icon name="help-circle" className="mr-3" /> Why Partner?</h3>
+                                            <ul className="space-y-4 font-bold text-sm">
+                                                <li className="flex items-start"><Icon name="check" className="mr-2 mt-1 w-4 h-4 flex-shrink-0" /> Competitive commission structure</li>
+                                                <li className="flex items-start"><Icon name="check" className="mr-2 mt-1 w-4 h-4 flex-shrink-0" /> Fast & transparent enrollment</li>
+                                                <li className="flex items-start"><Icon name="check" className="mr-2 mt-1 w-4 h-4 flex-shrink-0" /> Strong academic support</li>
+                                                <li className="flex items-start"><Icon name="check" className="mr-2 mt-1 w-4 h-4 flex-shrink-0" /> Reliable and timely payments</li>
+                                            </ul>
+                                        </div>
+                                        <div className="bg-white/40 backdrop-blur-sm p-8 rounded-3xl border border-white/50 reveal-pop delay-200">
+                                            <h3 className="text-2xl font-black uppercase mb-6 flex items-center"><Icon name="users-2" className="mr-3" /> Who We Want</h3>
+                                            <ul className="space-y-4 font-bold text-sm">
+                                                <li className="flex items-start"><Icon name="user-plus" className="mr-2 mt-1 w-4 h-4 flex-shrink-0" /> Student recruitment agents</li>
+                                                <li className="flex items-start"><Icon name="user-plus" className="mr-2 mt-1 w-4 h-4 flex-shrink-0" /> Education agencies</li>
+                                                <li className="flex items-start"><Icon name="user-plus" className="mr-2 mt-1 w-4 h-4 flex-shrink-0" /> Independent consultants</li>
+                                                <li className="flex items-start"><Icon name="user-plus" className="mr-2 mt-1 w-4 h-4 flex-shrink-0" /> International placement partners</li>
+                                            </ul>
+                                        </div>
+                                        <div className="bg-white/40 backdrop-blur-sm p-8 rounded-3xl border border-white/50 reveal-right delay-300">
+                                            <h3 className="text-2xl font-black uppercase mb-6 flex items-center"><Icon name="settings-2" className="mr-3" /> How It Works</h3>
+                                            <div className="space-y-4">
+                                                {[
+                                                    { step: "1", text: "Refer students to Lexicon" },
+                                                    { step: "2", text: "We manage registration" },
+                                                    { step: "3", text: "Student enrolls" },
+                                                    { step: "4", text: "Receive commission" }
+                                                ].map((item, i) => (
+                                                    <div key={i} className="flex items-center space-x-3">
+                                                        <div className="w-8 h-8 bg-black text-llc-yellow rounded-full flex items-center justify-center font-black flex-shrink-0 text-xs">{item.step}</div>
+                                                        <p className="font-bold text-xs">{item.text}</p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-black text-white p-10 md:p-12 rounded-[3rem] shadow-2xl relative reveal-jump">
+                                        <div className="grid md:grid-cols-2 gap-12 items-center">
+                                            <div>
+                                                <h3 className="text-3xl md:text-4xl font-black text-llc-yellow uppercase tracking-tighter mb-8">Commission & Incentives</h3>
+                                                <div className="space-y-4">
+                                                    {[
+                                                        "Attractive commission per enrolled student",
+                                                        "Performance-based bonuses",
+                                                        "Incentives for bulk student placements",
+                                                        "Timely and reliable payments"
+                                                    ].map((item, i) => (
+                                                        <div key={i} className="flex items-center space-x-4 group">
+                                                            <div className="w-2 h-2 bg-llc-yellow rounded-full group-hover:scale-150 transition-transform"></div>
+                                                            <p className="text-lg font-bold opacity-90">{item}</p>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                            <div className="bg-llc-yellow/10 p-8 rounded-3xl border border-white/10 text-center">
+                                                <Icon name="badge-percent" className="w-20 h-20 text-llc-yellow mx-auto mb-6 float-anim" />
+                                                <p className="text-llc-yellow font-black text-xl mb-4 uppercase tracking-widest">Partner with the best</p>
+                                                <button className="bg-llc-yellow text-black px-10 py-4 rounded-full font-black text-lg hover:scale-110 transition-all uppercase tracking-tighter shadow-xl">Join as Partner</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Courses Structure */}
+                    <section id="courses" className="py-32 bg-white text-center">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <h2 className="text-5xl font-black uppercase tracking-tighter mb-20 reveal">Course Structure</h2>
+                            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                                {courseLevels.map((course, idx) => (
+                                    <div key={idx} className={`bg-white p-10 rounded-[2.5rem] shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 border border-gray-100 group reveal-pop delay-${(idx+1)*100}`}>
+                                        <div className="bg-llc-yellow/10 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-8 group-hover:bg-llc-yellow transition-all">
+                                            <Icon name={course.icon} className="text-black w-8 h-8" />
+                                        </div>
+                                        <h3 className="font-black text-xl mb-4 text-gray-900">{course.title}</h3>
+                                        <div className="w-12 h-1 bg-llc-yellow mx-auto mb-6 rounded-full group-hover:w-20 transition-all"></div>
+                                        <p className="text-llc-yellow font-black text-sm mb-3">{course.duration}</p>
+                                        <p className="text-gray-500 text-xs font-bold leading-relaxed">{course.details}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Packages Section */}
+                    <section id="packages" className="py-32 bg-gray-50 reveal">
+                        <div className="max-w-6xl mx-auto px-6">
+                            <div className="bg-gray-900 rounded-[4rem] overflow-hidden shadow-[0_50px_100px_rgba(0,0,0,0.3)] flex flex-col items-center text-center p-12 md:p-24 relative border-[6px] border-llc-yellow group reveal-pop">
+                                <div className="absolute top-0 right-0 w-64 h-64 bg-llc-yellow/10 rounded-full -mr-32 -mt-32 blur-3xl group-hover:scale-150 transition-transform duration-1000"></div>
+                                <h2 className="text-llc-yellow font-black text-4xl md:text-6xl mb-10 uppercase tracking-tighter reveal-pop delay-100">ATTRACTIVE PACKAGES</h2>
+                                <p className="text-gray-300 text-xl md:text-2xl mb-16 leading-relaxed max-w-4xl font-light reveal delay-200">
+                                    Unlock exclusive pricing and custom-tailored course bundles. Contact our specialists today to find the perfect plan for your academic journey.
+                                </p>
+                                
+                                <div className="grid md:grid-cols-2 gap-10 w-full relative z-10 text-center">
+                                    <div className="bg-white/5 p-10 rounded-[3rem] border border-white/10 hover:bg-white/10 transition-all group/card reveal-left delay-300">
+                                        <h3 className="text-white font-black text-xl mb-4 uppercase tracking-wider">OFFICE HOURS</h3>
+                                        <p className="text-gray-400 font-medium mb-6 italic text-sm">Mon - Fri • 9 AM - 6 PM</p>
+                                        <a href="tel:0378876578" className="text-3xl font-black text-llc-yellow block group-hover/card:scale-110 transition-transform tracking-tighter">03-78876578</a>
+                                    </div>
+                                    <div className="bg-llc-yellow p-10 rounded-[3rem] text-black hover:rotate-2 transition-all group/card reveal-right delay-300">
+                                        <h3 className="font-black text-xl mb-4 uppercase tracking-wider">AFTER HOURS / WHATSAPP</h3>
+                                        <p className="font-bold opacity-60 mb-6 italic text-sm">Direct Contact - Dr. Logan</p>
+                                        <a href="https://wa.me/60162203789" className="bg-black text-white px-10 py-5 rounded-full font-black text-lg flex items-center justify-center space-x-3 hover:scale-110 transition-all shadow-xl">
+                                            <Icon name="message-circle" className="w-6 h-6" />
+                                            <span>+60 16-220 3789</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Accommodation Section */}
+                    <section id="accommodation" className="py-32 bg-white text-center">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <h2 className="text-5xl font-black uppercase tracking-tighter mb-4 reveal">Laman Suria Accommodation</h2>
+                            <p className="text-gray-500 mb-12 max-w-2xl mx-auto uppercase tracking-[0.2em] font-bold text-xs reveal delay-100">Premium student living in Kuala Lumpur</p>
+                            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                <GalleryItem 
+                                    src="https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=800&q=80" 
+                                    title="Living Room" 
+                                    description="Spacious shared living areas" 
+                                />
+                                <GalleryItem 
+                                    src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80" 
+                                    title="Cozy Bedroom" 
+                                    description="Modern furniture and comfortable bedding" 
+                                    delay="delay-200"
+                                />
+                                <GalleryItem 
+                                    src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80" 
+                                    title="Modern Bathroom" 
+                                    description="Clean and high-quality fittings" 
+                                    delay="delay-400"
+                                />
+                            </div>
+                            <div className="mt-16 bg-white p-12 rounded-[4rem] shadow-xl inline-block max-w-3xl border border-gray-100 reveal-pop">
+                                <Icon name="home" className="text-llc-yellow w-12 h-12 mx-auto mb-6 float-anim" />
+                                <h3 className="text-2xl font-black mb-4 uppercase tracking-tighter">Secure & Strategic</h3>
+                                <p className="text-gray-600 font-light text-lg">Located conveniently for our students, providing a safe and nurturing environment to focus on your language goals.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Org Chart */}
+                    <section id="team" className="py-32 bg-gray-50 reveal overflow-x-auto">
+                        <div className="max-w-7xl mx-auto px-6 text-center">
+                            <h2 className="text-5xl font-black uppercase tracking-tighter mb-24 reveal-pop">Organisation Chart</h2>
+                            <div className="relative min-w-[700px] inline-block mx-auto pb-12">
+                                <OrgMember name="Dr. Loganathan" role="Founder / Director" />
+                                <div className="org-line reveal"></div>
+                                <OrgMember name="Vilvamalar Arioli" role="Principal" delay="delay-100" />
+                                <div className="org-line reveal delay-200"></div>
+                                <div className="relative pt-12">
+                                    <div className="absolute top-0 left-1/4 right-1/4 h-[2px] bg-gray-200 reveal"></div>
+                                    <div className="grid grid-cols-2 gap-12">
+                                        <div className="relative">
+                                            <div className="absolute top-[-3rem] left-1/2 w-[2px] h-[3rem] bg-gray-200 reveal delay-200"></div>
+                                            <OrgMember name="Logeetha Prabhakaran" role="International Student Officer" delay="delay-300" />
+                                        </div>
+                                        <div className="relative">
+                                            <div className="absolute top-[-3rem] left-1/2 w-[2px] h-[3rem] bg-gray-200 reveal delay-200"></div>
+                                            <OrgMember name="Peraveen Maniam" role="Center Manager / Lecturer" delay="delay-300" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Contact */}
+                    <section id="contact" className="py-32 bg-white">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <div className="grid lg:grid-cols-2 gap-24 mb-24">
+                                <div className="reveal-left">
+                                    <h2 className="text-6xl font-black uppercase mb-12 tracking-tighter">GET IN <span className="text-llc-yellow">TOUCH</span></h2>
+                                    <div className="space-y-12">
+                                        {[
+                                            { icon: 'map-pin', title: 'Address', detail: 'C-7-3 Block C, Megan Avenue 1,\n189, Jalan Tun Razak 50400,\nKuala Lumpur, Malaysia.' },
+                                            { icon: 'phone', title: 'Office Line', detail: '03-78876578' },
+                                            { icon: 'smartphone', title: 'Direct Line (Dr. Logan)', detail: '016-2203789' },
+                                            { icon: 'mail', title: 'Email', detail: 'admin@lexicon-citycenter.com' }
+                                        ].map((item, i) => (
+                                            <div key={i} className="flex items-start space-x-8 group">
+                                                <div className="bg-llc-yellow p-5 rounded-2xl text-black group-hover:scale-110 transition-transform shadow-xl">
+                                                    <Icon name={item.icon} className="w-7 h-7" />
+                                                </div>
+                                                <div>
+                                                    <h4 className="font-black text-xl mb-2 text-gray-900 uppercase tracking-wider">{item.title}</h4>
+                                                    <p className="text-gray-500 leading-relaxed font-medium whitespace-pre-line">{item.detail}</p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className="bg-gray-50 p-12 rounded-[4rem] shadow-2xl border border-gray-100 transition-all reveal-right">
+                                    <h3 className="text-3xl font-black mb-10 uppercase tracking-tighter">Course Inquiry</h3>
+                                    <div className="space-y-6">
+                                        <div className="grid grid-cols-2 gap-6">
+                                            <input type="text" placeholder="First Name" className="w-full p-5 bg-white border border-gray-100 rounded-3xl focus:ring-4 focus:ring-llc-yellow outline-none transition-all shadow-sm" />
+                                            <input type="text" placeholder="Last Name" className="w-full p-5 bg-white border border-gray-100 rounded-3xl focus:ring-4 focus:ring-llc-yellow outline-none transition-all shadow-sm" />
+                                        </div>
+                                        <input type="email" placeholder="Email Address" className="w-full p-5 bg-white border border-gray-100 rounded-3xl focus:ring-4 focus:ring-llc-yellow outline-none transition-all shadow-sm" />
+                                        <textarea placeholder="Message..." className="w-full p-5 bg-white border border-gray-100 rounded-3xl focus:ring-4 focus:ring-llc-yellow outline-none transition-all shadow-sm" rows="5"></textarea>
+                                        <button className="w-full bg-black text-white py-6 rounded-3xl font-black uppercase tracking-[0.2em] hover:bg-llc-yellow hover:text-black transition-all transform hover:-translate-y-1 shadow-2xl">Send Message</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="w-full h-[600px] rounded-[4rem] overflow-hidden shadow-2xl border-8 border-gray-50 grayscale hover:grayscale-0 transition-all duration-700 reveal-pop">
+                                <iframe 
+                                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3983.764491039884!2d101.7142751758414!3d3.156828853123861!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31cc37d15668f949%3A0xc68224976451e60f!2sMegan%20Avenue%201!5e0!3m2!1sen!2smy!4v1714123456789!5m2!1sen!2smy" 
+                                    width="100%" 
+                                    height="100%" 
+                                    style={{ border: 0 }} 
+                                    allowFullScreen="" 
+                                    loading="lazy" 
+                                ></iframe>
+                            </div>
+                        </div>
+                    </section>
+
+                    <footer className="bg-black text-white py-32 overflow-hidden relative">
+                        <div className="absolute top-0 right-0 w-96 h-96 bg-llc-yellow/5 rounded-full blur-[120px] -mr-48 -mt-48"></div>
+                        <div className="max-w-7xl mx-auto px-6">
+                            <div className="flex flex-col md:flex-row justify-between items-start border-b border-gray-800 pb-20 mb-20 gap-16 text-left">
+                                <div className="mb-8 md:mb-0 max-w-sm reveal-left">
+                                    <div className="flex items-center space-x-2 mb-8">
+                                        <div className="bg-llc-yellow text-black px-3 py-1 font-black text-2xl rounded">LLC</div>
+                                        <span className="font-black text-3xl text-llc-yellow tracking-tighter">Lexicon</span>
+                                    </div>
+                                    <p className="text-gray-500 text-lg leading-relaxed font-light italic">Empowering students through language excellence in the heart of KL.</p>
+                                </div>
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-16 lg:gap-32 reveal-right">
+                                    <div className="flex flex-col">
+                                        <span className="font-black mb-8 uppercase text-xs tracking-[0.3em] text-gray-600">Explore</span>
+                                        <a href="#" className="text-gray-400 mb-4 hover:text-llc-yellow transition-colors font-medium">Home</a>
+                                        <a href="#about" className="text-gray-400 mb-4 hover:text-llc-yellow transition-colors font-medium">About</a>
+                                        <a href="#admission" className="text-gray-400 mb-4 hover:text-llc-yellow transition-colors font-medium">Admission</a>
+                                        <a href="#partnership" className="text-gray-400 mb-4 hover:text-llc-yellow transition-colors font-medium">Partnership</a>
+                                    </div>
+                                    <div className="flex flex-col">
+                                        <span className="font-black mb-8 uppercase text-xs tracking-[0.3em] text-gray-600">Contact</span>
+                                        <a href="#contact" className="text-gray-400 mb-4 hover:text-llc-yellow transition-colors font-medium">Direct Line</a>
+                                        <a href="https://wa.me/60162203789" className="text-gray-400 mb-4 hover:text-llc-yellow transition-colors font-medium">WhatsApp</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="flex flex-col md:flex-row justify-between items-center text-[10px] text-gray-600 font-black uppercase tracking-[0.4em] reveal">
+                                <div>© 2025 Lexicon Language Center</div>
+                                <div className="flex space-x-10 mt-8 md:mt-0">
+                                    <a href="#" className="hover:text-llc-yellow transition-colors">Instagram</a>
+                                    <a href="#" className="hover:text-llc-yellow transition-colors">Facebook</a>
+                                    <a href="#" className="hover:text-llc-yellow transition-colors">LinkedIn</a>
+                                </div>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

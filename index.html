@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windfield International Language Center | Language For Life</title>
+    
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://windfieldinternational.edu.my/images/logo/Windfield_logo_Without_name.png"
+    />
+
+    <!-- Meta Tags for WhatsApp/Social Media Thumbnail -->
+    <meta
+      property="og:title"
+      content="Windfield International Language Center | Language For Life"
+    />
+    <meta
+      property="og:description"
+      content="Trusted language education in the heart of Kuala Lumpur. High-quality English courses and Malaysian preparatory programs."
+    />
+    <meta
+      property="og:image"
+      content="https://windfieldinternational.edu.my/images/logo/Windfield_logo_Without_name.png"
+    />
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://windfieldinternational.edu.my/">
+    <meta property="og:type" content="website">
+    
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React and ReactDOM CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        
+        .bg-llc-yellow { background-color: #FFD700; }
+        .text-llc-yellow { color: #FFD700; }
+        .border-llc-yellow { border-color: #FFD700; }
+        
+        /* --- ADVANCED DYNAMIC ANIMATION KEYFRAMES --- */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-60px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(60px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.7); }
+            80% { opacity: 1; transform: scale(1.05); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes jumpIn {
+            0% { opacity: 0; transform: translateY(80px) scale(0.95); }
+            50% { transform: translateY(-15px) scale(1.02); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes slowZoom {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+        .cap-drop {
+            position: absolute;
+            top: -10vh;
+            pointer-events: none;
+            animation: fall linear infinite;
+        }
+
+        @keyframes textFlip {
+            0%, 20% { opacity: 1; transform: translateY(0); }
+            25%, 95% { opacity: 0; transform: translateY(-20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes blob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+
+        .animate-blob { animation: blob 7s infinite; }
+        .animation-delay-2000 { animation-delay: 2s; }
+        .animation-delay-4000 { animation-delay: 4s; }
+        
+        .marquee-content {
+            display: flex;
+            white-space: nowrap;
+            animation: marquee 30s linear infinite;
+        }
+
+        .text-cycle {
+            display: inline-block;
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+        
+        .text-cycle.hidden-up {
+            opacity: 0;
+            transform: translateY(-20px) rotateX(90deg);
+        }
+        .text-cycle.visible {
+            opacity: 1;
+            transform: translateY(0) rotateX(0deg);
+        }
+
+        /* Hover Glow Effect */
+        .hover-glow-card {
+            position: relative;
+        }
+        .hover-glow-card::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            z-index: -1;
+            background: linear-gradient(45deg, #FFD700, transparent, #FFD700, transparent);
+            background-size: 400%;
+            border-radius: inherit;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .hover-glow-card:hover::before {
+            opacity: 1;
+            animation: bgShift 3s linear infinite;
+        }
+
+        @keyframes bgShift {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* --- REVEAL CLASSES --- */
+        .reveal { opacity: 0; }
+        .reveal.active { animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .reveal-left.active { animation: slideInLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .reveal-right.active { animation: slideInRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .reveal-pop.active { animation: popIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .reveal-jump.active { animation: jumpIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+
+        .hero-zoom { animation: slowZoom 25s infinite alternate ease-in-out; }
+        .float-anim { animation: float 5s infinite ease-in-out; }
+        .animate-spin-slow { animation: spin-slow 10s linear infinite; }
+
+        /* Staggered Delay Utilities */
+        .delay-100 { animation-delay: 100ms !important; }
+        .delay-200 { animation-delay: 200ms !important; }
+        .delay-300 { animation-delay: 300ms !important; }
+        .delay-400 { animation-delay: 400ms !important; }
+
+        .org-line { width: 2px; background-color: #FFD700; height: 1.5rem; margin: 0 auto; }
+        
+        /* Map Hover State */
+        .map-container iframe {
+            transition: filter 0.5s ease;
+        }
+        .map-container:hover iframe {
+            filter: grayscale(0);
+        }
+
+        /* Hide scrollbar for clean org chart scrolling */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
